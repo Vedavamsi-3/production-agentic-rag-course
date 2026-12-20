@@ -4,6 +4,8 @@ FROM python:3.12-slim
 ENV AIRFLOW_HOME=/opt/airflow
 ENV AIRFLOW_VERSION=2.10.3
 ENV PYTHON_VERSION=3.12
+# Allow slow connections to finish large package downloads
+ENV PIP_DEFAULT_TIMEOUT=600 PIP_RETRIES=10
 ENV CONSTRAINT_URL="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
 
 # Install system dependencies
@@ -33,6 +35,13 @@ RUN pip install --no-cache-dir \
     "apache-airflow[postgres]==${AIRFLOW_VERSION}" \
     --constraint "${CONSTRAINT_URL}" \
     psycopg2-binary
+
+# Install CPU-only PyTorch first so docling does not pull in the NVIDIA GPU libraries
+# (torchvision 0.23.0 requires torch 2.8.0; same versions as uv.lock)
+RUN pip install --no-cache-dir \
+    --index-url https://download.pytorch.org/whl/cpu \
+    "torch==2.8.0+cpu" \
+    "torchvision==0.23.0+cpu"
 
 # Copy requirements and install project dependencies
 COPY requirements-airflow.txt /tmp/requirements-airflow.txt
