@@ -1,6 +1,6 @@
 # Production RAG: plan
 
-- [ ] Phase 0: Setup. Stack runs locally, keys in .env
+- [x] Phase 0: Setup. Stack runs locally, keys in .env
 - [ ] Phase 1: Foundation. Ingestion + BM25 search endpoint
 - [ ] Phase 2: Retrieval depth. Dense, hybrid (RRF), MMR, optional reranker
 - [ ] Phase 3: Evaluation. 50-100 question set, retrieval + RAG metrics, comparison table
